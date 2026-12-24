@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoshPe by Team Finora — Programmable e₹ Escrow Infrastructure</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --subtle: #f4f4f5; --border: #e4e4e7;
+      --text: #09090b; --muted: #52525b; --blue: #1d4ed8; --blue-soft: #eff6ff;
+      --green: #047857; --green-soft: #ecfdf5; --amber: #b45309; --amber-soft: #fffbeb;
+      --red: #b91c1c; --red-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.55; }
+    .hidden { display: none !important; }
+    .dot-bg { background-image: radial-gradient(#e4e4e7 1px, transparent 1px); background-size: 24px 24px; }
+
+    header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 1160px; margin: auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-box { width: 32px; height: 32px; border-radius: 8px; background: #09090b; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .team-pill { font-size: 11px; font-weight: 700; background: var(--subtle); border: 1px solid var(--border); padding: 3px 9px; border-radius: 6px; }
+    .rbi-pill { font-size: 11px; font-weight: 600; color: var(--green); background: var(--green-soft); border: 1px solid #a7f3d0; padding: 3px 10px; border-radius: 99px; }
+
+    .nav-tabs { display: inline-flex; background: var(--subtle); padding: 4px; border-radius: 10px; border: 1px solid var(--border); flex-wrap: wrap; gap: 2px; }
+    .tab-btn { border: none; background: transparent; color: var(--muted); padding: 7px 13px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .hero { max-width: 1160px; margin: auto; padding: 56px 24px 44px; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 36px; align-items: center; }
+    .hero-eyebrow { display: inline-block; background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(30px, 4.5vw, 48px); font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 16px; }
+    .hero h1 span { color: var(--blue); }
+    .hero p { font-size: 16px; color: var(--muted); max-width: 600px; margin-bottom: 26px; }
+    .cta-group { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-dark { background: var(--text); color: #fff; border: 1px solid var(--text); padding: 12px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-light { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    .token-box { background: #09090b; color: #fff; border-radius: 18px; padding: 24px; border: 1px solid #27272a; }
+    .token-line { display: flex; justify-content: space-between; font-size: 12.5px; padding: 10px 12px; background: #18181b; border-radius: 8px; margin-top: 10px; border: 1px solid #27272a; gap: 10px; }
+
+    .container { max-width: 1160px; margin: 0 auto 56px; padding: 0 24px; }
+    .sec-head { margin-bottom: 22px; }
+    .sec-kicker { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--blue); }
+    .sec-title { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .info-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .info-card p { font-size: 13.5px; color: var(--muted); }
+
+    .calc-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+    input[type="range"] { width: 100%; margin: 10px 0 18px; cursor: pointer; }
+    .calc-out { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .out-item { background: var(--surface); border: 1px solid var(--border); padding: 14px; border-radius: 10px; }
+    .out-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .out-val { font-size: 19px; font-weight: 800; margin-top: 4px; }
+
+    .preset-strip { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .preset-pills { display: inline-flex; background: var(--surface); border: 1px solid var(--border); padding: 4px; border-radius: 11px; flex-wrap: wrap; gap: 4px; }
+    .p-btn { border: none; background: transparent; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .p-btn.active { background: var(--text); color: #fff; }
+
+    .kpi-strip { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); overflow: hidden; margin-bottom: 20px; }
+    .kpi { padding: 16px 20px; border-right: 1px solid var(--border); }
+    .kpi:last-child { border-right: none; }
+    .kpi-l { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-v { font-size: 18px; font-weight: 800; margin-top: 4px; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 26px; }
+    .wallet-grid { display: grid; grid-template-columns: 350px 1fr; gap: 24px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: #3f3f46; margin-bottom: 6px; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; margin-bottom: 14px; }
+
+    .rule-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .r-row { display: flex; gap: 10px; font-size: 13px; color: #3f3f46; margin-top: 12px; }
+
+    .wallet-card { background: linear-gradient(160deg, #09090b 0%, #1e3a8a 100%); color: #fff; border-radius: 16px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+    .w-line { display: flex; justify-content: space-between; font-size: 13px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.14); }
+    .prog-bg { background: rgba(255,255,255,0.15); height: 7px; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .prog-fill { background: linear-gradient(90deg, #60a5fa, #34d399); height: 100%; width: 100%; transition: width 0.4s; }
+
+    .test-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 12px; }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; display: inline-block; margin-bottom: 4px; }
+    .t-red { background: var(--red-soft); color: var(--red); }
+    .t-blue { background: var(--blue-soft); color: var(--blue); }
+    .t-green { background: var(--green-soft); color: var(--green); }
+    .t-amber { background: var(--amber-soft); color: var(--amber); }
+
+    .btn-act { padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid; cursor: pointer; white-space: nowrap; }
+    .btn-red { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .alert { padding: 14px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 14px; border: 1px solid; }
+    .al-err { background: var(--red-soft); color: #991b1b; border-color: #fca5a5; }
+    .al-ok { background: var(--green-soft); color: #065f46; border-color: #6ee7b7; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+    th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); padding: 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    td { padding: 13px 12px; border-bottom: 1px solid var(--border); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(9,9,11,0.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; max-width: 440px; width: 100%; padding: 28px; text-align: center; }
+    .qr-frame { width: 140px; height: 140px; margin: 16px auto; border: 2px dashed #a1a1aa; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); font-size: 12px; font-weight: 700; }
+
+    footer { text-align: center; padding: 26px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--surface); }
+    @media (max-width: 880px) { .hero, .calc-wrap, .wallet-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="dot-bg">
+
+  <header>
+    <div class="nav-inner">
+      <div class="brand" onclick="showTab('overview')">
+        <div class="logo-box">₹</div>
+        <span class="brand-title">KoshPe</span>
+        <span class="team-pill">by Team Finora</span>
+        <span class="rbi-pill">● RBI e₹ Programmable Rail</span>
+      </div>
+      <div class="nav-tabs">
+        <button onclick="showTab('overview')" id="nav-overview" class="tab-btn active">Overview &amp; ROI</button>
+        <button onclick="showTab('lock')" id="nav-lock" class="tab-btn">1. Lock Escrow</button>
+        <button onclick="showTab('wallet')" id="nav-wallet" class="tab-btn">2. Smart Wallet</button>
+        <button onclick="showTab('audit')" id="nav-audit" class="tab-btn">3. Bank &amp; RERA Audit</button>
+        <button onclick="showTab('research')" id="nav-research" class="tab-btn">4. RBI &amp; Legal Docs</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="page-overview">
+    <section class="hero">
+      <div>
+        <div class="hero-eyebrow">Team Finora • GIFT IFIH Young Builders' Program 2.0 (Vadodara &amp; GIFT City)</div>
+        <h1>Programmable e₹ escrow for <span>zero-diversion</span> project &amp; enterprise finance.</h1>
+        <p>KoshPe embeds GSTIN vendor whitelists, GST e-Way Bill checks, and GPS/IoT milestone locks directly into RBI’s Programmable Digital Rupee (e₹)—built primarily for RERA real estate, GIDC industrial capex, EPC contractors, and commercial banks, plus a retail escrow extension for ₹5L–₹30L gold and interior orders.</p>
+        <div class="cta-group">
+          <button class="btn-dark" onclick="showTab('lock')">Launch Enterprise Escrow Console →</button>
+          <button class="btn-light" onclick="showTab('research')">Read RBI &amp; RERA Research</button>
+        </div>
+      </div>
+
+      <div class="token-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; font-weight:700; color:#93c5fd; text-transform:uppercase;">Live CBDC Token Specification</span>
+          <span style="background:#059669; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;">TSP SANDBOX</span>
+        </div>
+        <div style="font-size:30px; font-weight:900; margin-top:14px;">₹30,00,000.00 <span style="font-size:14px; color:#a1a1aa;">e₹</span></div>
+        <div class="token-line"><span style="color:#a1a1aa;">Primary Scope</span><strong>RERA, GIDC Capex &amp; Bank Credit</strong></div>
+        <div class="token-line"><span style="color:#a1a1aa;">Material Rule (70%)</span><strong style="color:#60a5fa;">Whitelisted Steel/Cement GSTINs</strong></div>
+        <div class="token-line"><span style="color:#a1a1aa;">Logistics Proof</span><strong style="color:#34d399;">GST e-Way Bill (PIN 391775)</strong></div>
+        <div class="token-line"><span style="color:#a1a1aa;">Personal Cash Out</span><strong style="color:#f87171;">BLOCKED AT LEDGER LEVEL</strong></div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">100% Audited White-Money Market Strategy</div>
+        <h2 class="sec-title">Why Institutional Payers &amp; Banks Adopt KoshPe</h2>
+      </div>
+      <div class="grid-4">
+        <div class="info-card">
+          <span class="tag t-blue">Core Focus 1 • Real Estate</span>
+          <h3>RERA Section 4(2)(l)(D) Developers</h3>
+          <p>RERA developers must deposit 70% of buyer funds in dedicated white-money bank escrows. KoshPe automates CA/Engineer utilization tracking and stops contractor diversion.</p>
+        </div>
+        <div class="info-card">
+          <span class="tag t-blue">Core Focus 2 • Industrial Capex</span>
+          <h3>GIDC &amp; SEZ Manufacturing Plants</h3>
+          <p>Companies expanding plants in Vadodara (Savli, Halol, Makarpura), Sanand, and Dahej require GST e-Invoices for ITC and use KoshPe to lock contractor equipment advances.</p>
+        </div>
+        <div class="info-card">
+          <span class="tag t-green">Core Focus 3 • Banking &amp; NBFCs</span>
+          <h3>Risk-Proof MSME Working Capital</h3>
+          <p>Banks disburse working-capital loans inside a KoshPe-locked e₹ wallet where loan proceeds can only pay verified raw-material vendors—eliminating diversion defaults.</p>
+        </div>
+        <div class="info-card">
+          <span class="tag t-amber">Side Extension • ₹5L–₹30L Retail</span>
+          <h3>Home Interiors &amp; Bridal Gold Escrow</h3>
+          <p>As a secondary retail module, families lock ₹5L–₹30L advances for home renovations and BIS HUID gold orders so merchants cannot misuse customer deposits.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">Interactive Unit Economics</div>
+        <h2 class="sec-title">Enterprise Escrow &amp; Revenue Estimator</h2>
+      </div>
+      <div class="calc-wrap">
+        <div>
+          <label>Annual Project / Contract Volume: <strong id="c-vol-lbl">₹25 Crore</strong></label>
+          <input id="c-vol" type="range" min="1" max="100" value="25" oninput="calcROI()" />
+          <label>Upfront Advance Locked via KoshPe: <strong id="c-adv-lbl">30%</strong></label>
+          <input id="c-adv" type="range" min="10" max="50" value="30" oninput="calcROI()" />
+          <p style="font-size:12.5px; color:var(--muted);">Adjust sliders to see how much working capital is ring-fenced from diversion and what KoshPe earns via our 0.25% settlement fee + SaaS.</p>
+        </div>
+        <div class="calc-out">
+          <div class="out-item"><div class="out-lbl">Capital Protected (e₹)</div><div id="c-locked" class="out-val" style="color:var(--blue);">₹7.50 Cr</div></div>
+          <div class="out-item"><div class="out-lbl">Delay Loss Saved</div><div id="c-saved" class="out-val" style="color:var(--green);">₹1.13 Cr</div></div>
+          <div class="out-item"><div class="out-lbl">KoshPe Fee (0.25%)</div><div id="c-fee" class="out-val">₹1,87,500</div></div>
+          <div class="out-item"><div class="out-lbl">Annual Enterprise SaaS</div><div class="out-val">₹3,00,000</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="page-app" class="container hidden" style="margin-top:24px;">
+    <div class="preset-strip">
+      <span style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;">Select Use Case:</span>
+      <div class="preset-pills">
+        <button onclick="setMode('capex')" id="m-capex" class="p-btn active">1. GIDC Factory / RERA Capex (₹30L Advance)</button>
+        <button onclick="setMode('bankloan')" id="m-bankloan" class="p-btn">2. Bank MSME Working-Capital Loan (₹25L)</button>
+        <button onclick="setMode('retail')" id="m-retail" class="p-btn">3. Side-Module: Gold &amp; Home Escrow (₹5L–₹15L)</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-l">Active Contract / Facility</div><div id="k-proj" class="kpi-v" style="font-size:14.5px;">Savli GIDC Factory Extension (₹1 Cr Project)</div></div>
+      <div class="kpi"><div class="kpi-l">Material-Locked e₹ (70%)</div><div id="k-mat" class="kpi-v" style="color:var(--blue);">₹21,00,000</div></div>
+      <div class="kpi"><div class="kpi-l">Milestone-Locked e₹ (30%)</div><div id="k-mil" class="kpi-v" style="color:var(--amber);">₹9,00,000</div></div>
+      <div class="kpi"><div class="kpi-l">Unrestricted Cash Balance</div><div id="k-free" class="kpi-v" style="color:var(--green);">₹0</div></div>
+    </div>
+
+    <div id="view-lock" class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:20px; flex-wrap:wrap;">
+        <div>
+          <h2 id="v1-title" style="font-size:20px; font-weight:800;">1. Enterprise / RERA Programmable Escrow Lock</h2>
+          <p id="v1-sub" style="font-size:13.5px; color:var(--muted);">Configure GSTIN vendor whitelists and milestone conditions before locking advance funds.</p>
+        </div>
+        <span id="v1-tag" class="tag t-blue" style="padding:6px 12px;">RERA Sec 4 &amp; GST e-Way Bill Compliant</span>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label>Project / Facility Description &amp; Location</label>
+          <input id="f-proj" type="text" value="Savli GIDC Factory Extension (₹1 Cr Project)" />
+          <label>Contractor / Borrower Entity &amp; GSTIN</label>
+          <input id="f-vend" type="text" value="Shreeji Industrial Infra Pvt Ltd (24AABCS1429B1Z5)" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div><label>Supplier-Locked e₹ (70%)</label><input id="f-mat" type="number" value="2100000" /></div>
+            <div><label>Milestone-Locked e₹ (30%)</label><input id="f-mil" type="number" value="900000" /></div>
+          </div>
+        </div>
+        <div class="rule-box">
+          <strong style="font-size:14px;">Embedded KoshPe CBDC Smart Rules</strong>
+          <div class="r-row"><span style="color:var(--green); font-weight:800;">✓</span><span id="v1-r1"><strong>GSTIN Vendor Whitelist:</strong> 70% e₹ settles strictly to verified steel, cement, and electrical OEM distributors.</span></div>
+          <div class="r-row"><span style="color:var(--green); font-weight:800;">✓</span><span id="v1-r2"><strong>e-Way Bill &amp; GPS Geofence:</strong> 30% contractor profit unlocks only upon active e-Way Bill delivery at PIN 391775 &amp; engineer sign-off.</span></div>
+          <div class="r-row"><span style="color:var(--green); font-weight:800;">✓</span><span><strong>Zero Diversion Guarantee:</strong> Personal bank transfers and non-whitelisted QRs are blocked at the bank CBDC node.</span></div>
+          <button onclick="mintEscrow()" class="btn-dark" style="width:100%; margin-top:18px;">Mint &amp; Lock Programmable e₹ in KoshPe Wallet →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-wallet" class="hidden wallet-grid">
+      <div class="wallet-card">
+        <div>
+          <span style="font-size:11px; text-transform:uppercase; color:#93c5fd; font-weight:700;">KoshPe Institutional CBDC Wallet</span>
+          <h3 id="w-name" style="font-size:16px; font-weight:700; margin-top:6px;">Shreeji Industrial Infra Pvt Ltd</h3>
+          <div style="margin-top:24px;">
+            <div style="font-size:12px; color:#cbd5e1;">Total Guaranteed Project Balance</div>
+            <div id="w-tot" style="font-size:32px; font-weight:900; margin-top:2px;">₹30,00,000</div>
+            <div class="prog-bg"><div id="w-bar" class="prog-fill"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:24px;">
+          <div class="w-line"><span style="color:#cbd5e1;">Supplier-Locked e₹</span><strong id="w-mat" style="color:#60a5fa;">₹21,00,000</strong></div>
+          <div class="w-line"><span style="color:#cbd5e1;">Milestone-Locked e₹</span><strong id="w-mil" style="color:#fbbf24;">₹9,00,000</strong></div>
+          <div class="w-line"><span style="color:#cbd5e1;">Unrestricted Cash</span><strong id="w-free" style="color:#34d399;">₹0</strong></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:20px; font-weight:800;">2. Live Smart-Rule Enforcement Terminal</h2>
+        <p style="font-size:13.5px; color:var(--muted); margin-bottom:14px;">Test how KoshPe blocks fund diversion, settles approved suppliers directly, and unlocks verified milestones.</p>
+        <div id="msg-box" class="hidden"></div>
+
+        <div class="test-card">
+          <div>
+            <span class="tag t-red">Blocked Scenario</span>
+            <div style="font-size:14px; font-weight:700;">Attempt Transfer of ₹1,00,000 to Personal Account / Unapproved Dealer</div>
+            <div style="font-size:12px; color:var(--muted);">Fails GSTIN whitelist &amp; Merchant Category Code (MCC) verification</div>
+          </div>
+          <button onclick="runBlock()" class="btn-act btn-red">Attempt Transfer</button>
+        </div>
+
+        <div class="test-card">
+          <div>
+            <span class="tag t-blue">Direct Supplier Settlement</span>
+            <div id="t2-title" style="font-size:14px; font-weight:700;">Pay ₹5,00,000 to Authorized Steel &amp; Cement Distributor (UPI QR)</div>
+            <div id="t2-sub" style="font-size:12px; color:var(--muted);">Verified GSTIN + Active GST e-Way Bill to Savli PIN 391775</div>
+          </div>
+          <button onclick="openVendorModal()" class="btn-act btn-blue">Scan &amp; Pay e₹</button>
+        </div>
+
+        <div class="test-card">
+          <div>
+            <span class="tag t-green">Milestone Profit Unlock</span>
+            <div id="t3-title" style="font-size:14px; font-weight:700;">Verify GPS Geofenced Site Proof + Engineer Commissioning Sign-Off</div>
+            <div id="t3-sub" style="font-size:12px; color:var(--muted);">Coordinates Verified: Savli GIDC, Vadodara</div>
+          </div>
+          <button onclick="openProofModal()" id="btn-unlock" class="btn-act btn-green">Verify &amp; Unlock ₹9,00,000</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-audit" class="hidden panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="font-size:20px; font-weight:800;">3. Bank Credit Underwriting &amp; RERA Section 4 Audit Ledger</h2>
+          <p style="font-size:13.5px; color:var(--muted);">Immutable proof of 0.00% fund diversion—enabling RERA compliance and MSME working-capital loans at 10.5% p.a.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span class="tag t-green" style="padding:6px 12px; margin:0;">Diversion: 0.00% • Bank Credit Pre-Approved</span>
+          <button onclick="window.print()" class="btn-light" style="padding:8px 14px; font-size:12px;">Print RERA / Bank Certificate</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Timestamp</th><th>Event / Counterparty</th><th>Smart-Rule Verification</th><th>Amount (e₹)</th><th>Status</th></tr></thead>
+        <tbody id="audit-rows">
+          <tr>
+            <td style="color:var(--muted);">Initial Lock</td>
+            <td><strong>KoshPe Escrow Lock Created</strong></td>
+            <td>70% Supplier GSTIN Lock + 30% Milestone Proof Lock</td>
+            <td><strong>₹30,00,000</strong></td>
+            <td><span class="tag t-blue" style="margin:0;">LOCKED IN e₹</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="page-research" class="container hidden" style="margin-top:24px;">
+    <div class="sec-head">
+      <div class="sec-kicker">Verified 2025–2026 Regulatory &amp; Competitive Architecture</div>
+      <h2 class="sec-title">Why KoshPe Wins at GIFT City</h2>
+    </div>
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="info-card">
+        <span class="tag t-blue">RBI Verified Fact</span>
+        <h3>Programmable e₹ Is Live</h3>
+        <p>RBI introduced e₹ programmability in Feb 2024 across 19 retail pilot banks and 16 wholesale institutions, enabling MCC, geofence, and purpose locks.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag t-green">Gujarat Precedent</span>
+        <h3>Feb 2026 Gujarat CBDC Pilot</h3>
+        <p>Gujarat launched India’s first purpose-bound CBDC Public Distribution System across Ahmedabad, Surat, Anand, and Valsad in Feb 2026.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag t-blue">2026–27 RBI Mandate</span>
+        <h3>Business Apps &amp; Sandbox</h3>
+        <p>RBI’s FY 2025–26 Annual Report explicitly announced expanding programmable CBDC into business applications and a dedicated CBDC Sandbox.</p>
+      </div>
+      <div class="info-card">
+        <span class="tag t-amber">Zero Custody Risk</span>
+        <h3>Technology Service Provider</h3>
+        <p>KoshPe never holds public deposits; all e₹ remains inside the partner bank’s RBI-regulated ledger while KoshPe runs the rule &amp; audit layer.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:17px; font-weight:800;">Competitive Gap Analysis</h3>
+      <table>
+        <thead><tr><th>Solution Category</th><th>Existing Players</th><th>Critical Gap (How KoshPe Solves It)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Traditional Digital Escrow</strong></td><td>Castler, Escrowpay</td><td>Uses standard bank accounts—once funds release to a contractor, spending control ends. Cannot lock money down to specific supplier GSTINs.</td></tr>
+          <tr><td><strong>Core Bank CBDC Plumbing</strong></td><td>Digiledge, Bank IT</td><td>Sells generic back-end CBDC rails to banks; lacks RERA Section 4 audit trails, GST e-Way Bill checks, and site milestone verification.</td></tr>
+          <tr><td><strong>Construction ERPs</strong></td><td>Powerplay, FalconBrick</td><td>Workflow tracking software only—cannot hold, program, or conditionally settle legal-tender Digital Rupee (e₹).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <span id="md-tag" class="tag t-blue">UPI-Interoperable CBDC QR</span>
+      <h3 id="md-title" style="font-size:18px; font-weight:800; margin-top:6px;">Verify Supplier QR &amp; e-Way Bill</h3>
+      <p id="md-desc" style="font-size:13px; color:var(--muted); margin-top:6px;">Confirming supplier GSTIN whitelist and active delivery e-Way Bill before releasing e₹...</p>
+      <div class="qr-frame"><div style="font-size:18px; margin-bottom:4px;">[ CBDC QR / OTP ]</div><div id="md-code">GSTIN + e-WAY BILL VERIFIED</div></div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button onclick="closeModal()" class="btn-light" style="padding:10px 18px;">Cancel</button>
+        <button id="md-ok" class="btn-dark" style="padding:10px 18px;">Confirm &amp; Execute e₹</button>
+      </div>
+    </div>
+  </div>
+
+  <footer><strong>KoshPe</strong> • Built by <strong>Team Finora</strong> (Vadodara, Gujarat) for GIFT IFIH Young Builders' Program 2.0</footer>
+
+  <script>
+    var curMode = "capex";
+    var app = { proj: "Savli GIDC Factory Extension (₹1 Cr Project)", vend: "Shreeji Industrial Infra Pvt Ltd (24AABCS1429B1Z5)", init: 3000000, mat: 2100000, mil: 900000, free: 0, step: 500000, done: false };
+
+    function rs(n) { return "₹" + n.toLocaleString("en-IN"); }
+
+    function calcROI() {
+      var volCr = parseInt(document.getElementById("c-vol").value);
+      var advPct = parseInt(document.getElementById("c-adv").value);
+      document.getElementById("c-vol-lbl").innerText = "₹" + volCr + " Crore";
+      document.getElementById("c-adv-lbl").innerText = advPct + "%";
+      var lockedCr = (volCr * advPct) / 100;
+      document.getElementById("c-locked").innerText = "₹" + lockedCr.toFixed(2) + " Cr";
+      document.getElementById("c-saved").innerText = "₹" + (lockedCr * 0.15).toFixed(2) + " Cr";
+      document.getElementById("c-fee").innerText = rs(Math.round(lockedCr * 10000000 * 0.0025));
+    }
+
+    function setMode(m) {
+      curMode = m;
+      ["capex", "bankloan", "retail"].forEach(function(k) { document.getElementById("m-" + k).classList.toggle("active", k === m); });
+      if (m === "capex") {
+        app = { proj: "Savli GIDC Factory Extension (₹1 Cr Project)", vend: "Shreeji Industrial Infra Pvt Ltd (24AABCS1429B1Z5)", init: 3000000, mat: 2100000, mil: 900000, free: 0, step: 500000, done: false };
+        document.getElementById("v1-title").innerText = "1. Enterprise / RERA Programmable Escrow Lock";
+        document.getElementById("v1-sub").innerText = "Configure GSTIN vendor whitelists and milestone conditions before locking advance funds.";
+        document.getElementById("v1-tag").innerText = "RERA Sec 4 & GST e-Way Bill Compliant";
+        document.getElementById("v1-r1").innerHTML = "<strong>GSTIN Vendor Whitelist:</strong> 70% e₹ settles strictly to verified steel, cement, and electrical OEM distributors.";
+        document.getElementById("v1-r2").innerHTML = "<strong>e-Way Bill & GPS Geofence:</strong> 30% contractor profit unlocks only upon active e-Way Bill delivery at PIN 391775 & engineer sign-off.";
+        document.getElementById("t2-title").innerText = "Pay ₹5,00,000 to Authorized Steel & Cement Distributor (UPI QR)";
+        document.getElementById("t2-sub").innerText = "Verified GSTIN + Active GST e-Way Bill to Savli PIN 391775";
+        document.getElementById("t3-title").innerText = "Verify GPS Geofenced Site Proof + Engineer Commissioning Sign-Off";
+        document.getElementById("t3-sub").innerText = "Coordinates Verified: Savli GIDC, Vadodara";
+      } else if (m === "bankloan") {
+        app = { proj: "Bank MSME Working-Capital Line (Makarpura GIDC)", vend: "Apex Electrical EPC Works (24AABCA7719M1Z4)", init: 2500000, mat: 1750000, mil: 750000, free: 0, step: 500000, done: false };
+        document.getElementById("v1-title").innerText = "1. Bank MSME Ring-Fenced Working-Capital Lock";
+        document.getElementById("v1-sub").innerText = "Partner bank disburses working-capital loan inside KoshPe e₹ so borrowed funds cannot be diverted.";
+        document.getElementById("v1-tag").innerText = "0% Loan Diversion • Bank Credit Rail";
+        document.getElementById("v1-r1").innerHTML = "<strong>Approved OEM Whitelist:</strong> 70% loan e₹ settles strictly to verified transformer, cable, and switchgear manufacturers.";
+        document.getElementById("v1-r2").innerHTML = "<strong>Commissioning & Invoice Gate:</strong> 30% contractor margin releases upon GST e-Invoice & client commissioning sign-off.";
+        document.getElementById("t2-title").innerText = "Pay ₹5,00,000 to Authorized Cable & Switchgear OEM (UPI QR)";
+        document.getElementById("t2-sub").innerText = "Verified OEM GSTIN + Bank Credit Rule Matched";
+        document.getElementById("t3-title").innerText = "Verify Client Commissioning Certificate + e-Invoice";
+        document.getElementById("t3-sub").innerText = "Bank Underwriting Rule Satisfied (10.5% p.a.)";
+      } else {
+        app = { proj: "Bridal Gold & Home Interior Escrow (Alkapuri, Vadodara)", vend: "Ratna Heritage Jewellers / Interiors (24AABCR8812K1Z9)", init: 500000, mat: 350000, mil: 150000, free: 0, step: 150000, done: false };
+        document.getElementById("v1-title").innerText = "1. Retail Side-Module: Gold & Home Escrow (₹5L–₹30L)";
+        document.getElementById("v1-sub").innerText = "Secondary consumer module protecting families locking bridal gold or home interior advances.";
+        document.getElementById("v1-tag").innerText = "BIS HUID Hallmark & Consumer Protection";
+        document.getElementById("v1-r1").innerHTML = "<strong>Bullion / Material Whitelist:</strong> 70% e₹ settles only to authorized 24K bullion refineries or material dealers.";
+        document.getElementById("v1-r2").innerHTML = "<strong>BIS HUID & Handover OTP:</strong> 30% making/labor charges unlock only after 6-digit BIS HUID verification & buyer OTP.";
+        document.getElementById("t2-title").innerText = "Pay ₹1,50,000 to Authorized 24K Bullion Refinery (UPI QR)";
+        document.getElementById("t2-sub").innerText = "Verified Bullion GSTIN + Assay Invoice Matched";
+        document.getElementById("t3-title").innerText = "Verify BIS HUID Hallmark (916) + Customer Handover OTP";
+        document.getElementById("t3-sub").innerText = "HUID #A9X42K Verified on BIS Registry";
+      }
+      document.getElementById("f-proj").value = app.proj;
+      document.getElementById("f-vend").value = app.vend;
+      document.getElementById("f-mat").value = app.mat;
+      document.getElementById("f-mil").value = app.mil;
+      document.getElementById("btn-unlock").innerText = "Verify & Unlock " + rs(app.mil);
+      document.getElementById("msg-box").className = "hidden";
+      render();
+    }
+
+    function showTab(t) {
+      ["overview", "lock", "wallet", "audit", "research"].forEach(function(id) { document.getElementById("nav-" + id).classList.remove("active"); });
+      document.getElementById("nav-" + t).classList.add("active");
+      document.getElementById("page-overview").classList.toggle("hidden", t !== "overview");
+      document.getElementById("page-research").classList.toggle("hidden", t !== "research");
+      var isApp = (t === "lock" || t === "wallet" || t === "audit");
+      document.getElementById("page-app").classList.toggle("hidden", !isApp);
+      if (isApp) {
+        ["lock", "wallet", "audit"].forEach(function(v) { document.getElementById("view-" + v).classList.add("hidden"); });
+        document.getElementById("view-" + t).classList.remove("hidden");
+      }
+    }
+
+    function render() {
+      var curTot = app.mat + app.mil + app.free;
+      var pct = app.init > 0 ? Math.max(8, Math.round((curTot / app.init) * 100)) : 0;
+      document.getElementById("k-proj").innerText = app.proj;
+      document.getElementById("k-mat").innerText = rs(app.mat);
+      document.getElementById("k-mil").innerText = app.done ? "₹0 (Released)" : rs(app.mil);
+      document.getElementById("k-free").innerText = rs(app.free);
+      document.getElementById("w-name").innerText = app.vend;
+      document.getElementById("w-tot").innerText = rs(curTot);
+      document.getElementById("w-bar").style.width = pct + "%";
+      document.getElementById("w-mat").innerText = rs(app.mat);
+      document.getElementById("w-mil").innerText = rs(app.mil);
+      document.getElementById("w-free").innerText = rs(app.free);
+    }
+
+    function toast(text, ok) {
+      var b = document.getElementById("msg-box");
+      b.className = "alert " + (ok ? "al-ok" : "al-err");
+      b.innerText = text;
+    }
+
+    function pushLog(ev, rule, amt, st, cls) {
+      var tb = document.getElementById("audit-rows");
+      var tm = new Date().toLocaleTimeString();
+      var tr = "<tr><td style='color:var(--muted);'>" + tm + "</td><td><strong>" + ev + "</strong></td><td>" + rule + "</td><td><strong>" + amt + "</strong></td><td><span class='tag " + cls + "' style='margin:0;'>" + st + "</span></td></tr>";
+      tb.insertAdjacentHTML("afterbegin", tr);
+    }
+
+    function mintEscrow() {
+      app.proj = document.getElementById("f-proj").value;
+      app.vend = document.getElementById("f-vend").value;
+      app.mat = parseInt(document.getElementById("f-mat").value) || 0;
+      app.mil = parseInt(document.getElementById("f-mil").value) || 0;
+      app.init = app.mat + app.mil;
+      app.free = 0;
+      app.done = false;
+      document.getElementById("btn-unlock").innerText = "Verify & Unlock " + rs(app.mil);
+      render();
+      pushLog("Escrow Locked: " + app.proj, "70% Supplier GSTIN Lock + 30% Milestone Lock", rs(app.init), "LOCKED IN e₹", "t-blue");
+      showTab("wallet");
+      toast("Programmable e₹ minted & locked in KoshPe Wallet! Test the smart rules below.", true);
+    }
+
+    function runBlock() {
+      toast("BLOCKED BY KoshPe e₹ RULE: Recipient GSTIN/MCC is not whitelisted. Personal withdrawals & non-project transfers are prohibited.", false);
+      pushLog("Attempted Personal / Unapproved Transfer", "FAILED: Non-Whitelisted MCC & Missing Proof", "₹1,00,000", "BLOCKED BY RULE", "t-red");
+    }
+
+    function openVendorModal() {
+      if (app.mat < app.step) { toast("Insufficient supplier-locked e₹ balance for this invoice.", false); return; }
+      document.getElementById("md-tag").className = "tag t-blue";
+      document.getElementById("md-tag").innerText = "UPI-Interoperable CBDC QR";
+      document.getElementById("md-title").innerText = "Direct Supplier Settlement (" + rs(app.step) + ")";
+      document.getElementById("md-desc").innerText = "KoshPe verified the supplier's GSTIN whitelist and delivery e-Way Bill. Funds settle directly to the supplier.";
+      document.getElementById("md-code").innerText = "GSTIN + e-WAY BILL VERIFIED";
+      document.getElementById("md-ok").onclick = function() {
+        closeModal();
+        app.mat -= app.step;
+        render();
+        toast("APPROVED & SETTLED: " + rs(app.step) + " paid directly to verified supplier via UPI-interoperable e₹.", true);
+        pushLog("Direct Supplier Payment (" + curMode.toUpperCase() + ")", "PASSED: Whitelisted GSTIN + e-Way Bill Verified", rs(app.step), "SETTLED DIRECTLY", "t-green");
+      };
+      document.getElementById("modal").classList.remove("hidden");
+    }
+
+    function openProofModal() {
+      if (app.done || app.mil === 0) { toast("Milestone profit tranche is already unlocked.", true); return; }
+      document.getElementById("md-tag").className = "tag t-green";
+      document.getElementById("md-tag").innerText = "Multi-Layer Milestone Verification";
+      document.getElementById("md-title").innerText = "Unlock Profit Tranche (" + rs(app.mil) + ")";
+      document.getElementById("md-desc").innerText = curMode === "retail" ? "BIS HUID #A9X42K (916 Purity) & Buyer Handover OTP confirmed." : "GPS Geofence (Vadodara) + Engineer / Commissioning Sign-Off confirmed.";
+      document.getElementById("md-code").innerText = curMode === "retail" ? "BIS HUID: A9X42K • OTP: 8492" : "GPS VERIFIED • SIGN-OFF OK";
+      document.getElementById("md-ok").onclick = function() {
+        closeModal();
+        var rel = app.mil;
+        app.free += rel;
+        app.mil = 0;
+        app.done = true;
+        render();
+        toast("VERIFIED & UNLOCKED: " + rs(rel) + " released into unrestricted merchant e₹!", true);
+    pushLog("Milestone Profit Released (" + curMode.toUpperCase() + ")", "PASSED: Multi-Layer Proof Verified", rs(rel), "PROFIT UNLOCKED", "t-green");
+  };
+  document.getElementById("modal").classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+}
+
+calcROI();
+render();
+</script>
+</body>
+</html>
+
